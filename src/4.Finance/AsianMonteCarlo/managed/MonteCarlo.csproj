@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>MonteCarlo</AssemblyName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(EnableHybridizer)' == 'true'">
+    <DefineConstants>$(DefineConstants);HYBRIDIZER</DefineConstants>
+    <NVCC Condition="'$(NVCC)' == ''">nvcc</NVCC>
+    <CudaArch Condition="'$(CudaArch)' == ''">sm_86</CudaArch>
+    <HybridizerTool Condition="'$(HybridizerTool)' == ''">hybridizer</HybridizerTool>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(EnableHybridizer)' == 'true'">
+    <PackageReference Include="Hybridizer.Runtime.CUDAImports" Version="3.7.1" />
+  </ItemGroup>
+  <Target Name="BuildHybridizerSatellite" AfterTargets="Build" Condition="'$(EnableHybridizer)' == 'true' and '$(SkipHybridizerCompile)' != 'true'">
+    <Error Condition="'$(CUDAVersion)' == ''" Text="Indiquer -p:CUDAVersion=MAJEUR.MINEUR (nvcc --version)." />
+    <PropertyGroup>
+      <CudaRuntimeVersion>$([System.String]::Copy('$(CUDAVersion)').Replace('.', ''))</CudaRuntimeVersion>
+    </PropertyGroup>
+    <MakeDir Directories="$(MSBuildProjectDirectory)/generated-sources" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="&quot;$(HybridizerTool)&quot; --dll-fullpaths &quot;$(TargetDir)Hybridizer.Runtime.CUDAImports.dll;$(TargetPath)&quot; --generate-line-info --use-function-pointers --working-directory generated-sources --flavors CUDA --jit-cuda-version &quot;$(CUDAVersion)&quot; --builtins hybridizer.cuda.builtins --jit-compil-options &quot;-I.;-Igenerated-sources;--std=c++17;--gpu-architecture=auto;-DNO_EXCEPTION;--relocatable-device-code=true;--fmad=false&quot;" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="&quot;$(NVCC)&quot; -O3 -arch=$(CudaArch) --fmad=false -lineinfo -std=c++17 --expt-relaxed-constexpr -Xcompiler -fPIC -Xcudafe --diag_suppress=144 -Xcudafe --diag_suppress=177 -Xcudafe --diag_suppress=555 -Xcudafe --diag_suppress=128 -I. generated-sources/hybridizer.generated.cpp generated-sources/hybridizer.wrappers.cu -shared -o &quot;$(TargetDir)$(AssemblyName)_CUDA.dll&quot; -lcuda" />
+    <WriteLinesToFile File="$(TargetDir)cuda.settings.json" Lines="{ &quot;CudaVersion&quot;: &quot;$(CudaRuntimeVersion)&quot; }" Overwrite="true" Encoding="UTF-8" />
+  </Target>
+</Project>

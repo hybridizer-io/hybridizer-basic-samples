@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/__pycache__/
+managed/generated-sources/
+native/*.so
+results/
+core
+core.*
