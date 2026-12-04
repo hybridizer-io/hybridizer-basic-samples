@@ -15,7 +15,7 @@
     <PackageReference Include="Hybridizer.Runtime.CUDAImports" Version="3.7.1" />
   </ItemGroup>
   <Target Name="BuildHybridizerSatellite" AfterTargets="Build" Condition="'$(EnableHybridizer)' == 'true' and '$(SkipHybridizerCompile)' != 'true'">
-    <Error Condition="'$(CUDAVersion)' == ''" Text="Indiquer -p:CUDAVersion=MAJEUR.MINEUR (nvcc --version)." />
+    <Error Condition="'$(CUDAVersion)' == ''" Text="Set -p:CUDAVersion=MAJOR.MINOR to the version reported by nvcc --version." />
     <PropertyGroup>
       <CudaRuntimeVersion>$([System.String]::Copy('$(CUDAVersion)').Replace('.', ''))</CudaRuntimeVersion>
     </PropertyGroup>

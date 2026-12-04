@@ -21,13 +21,13 @@ fi
 [[ $mode == run || $mode == profile ]] || { echo 'Usage: ./bench.sh [run|cpu|profile]' >&2; exit 2; }
 nvcc=${NVCC:-nvcc}
 version=${CUDA_VERSION:-$("$nvcc" --version | sed -nE 's/.*release ([0-9]+\.[0-9]+),.*/\1/p')}
-[[ -n $version ]] || { echo 'CUDA_VERSION manquante (ex. 13.1)' >&2; exit 2; }
+[[ -n $version ]] || { echo 'Set CUDA_VERSION if nvcc does not report a toolkit version (for example, 12.6).' >&2; exit 2; }
 arch=${CUDA_ARCH:-sm_86}
 make -C native NVCC="$nvcc" CUDA_ARCH="$arch"
 "$dotnet" build managed -c Release -p:EnableHybridizer=true -p:CUDAVersion="$version" -p:CudaArch="$arch" -p:NVCC="$nvcc" -p:HybridizerTool="${HYBRIDIZER_TOOL:-hybridizer}"
 # CUDAImports 3.7.1 expects compact major/minor (for example 126), not 12.6.0.
 runtime_version=$(printf '%s\n' "$version" | sed -nE 's/^([0-9]+)\.([0-9]+)(\.[0-9]+)?$/\1\2/p')
-[[ -n $runtime_version ]] || { echo 'Version CUDA non reconnue' >&2; exit 2; }
+[[ -n $runtime_version ]] || { echo 'Unrecognized CUDA toolkit version; expected MAJOR.MINOR.' >&2; exit 2; }
 printf '{ "CudaVersion": "%s" }\n' "$runtime_version" > "$(dirname "$app")/cuda.settings.json"
 mkdir -p results
 if [[ $mode == profile ]]; then

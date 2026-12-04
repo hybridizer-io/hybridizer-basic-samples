@@ -169,11 +169,11 @@ internal static class Program
                     string assembly = typeof(Kernel).Assembly.GetName().Name!;
                     string satellite = Environment.GetEnvironmentVariable("HYB_CUDA_SATELLITE")
                         ?? System.IO.Path.Combine(AppContext.BaseDirectory, assembly + "_CUDA.dll");
-                    if (!System.IO.File.Exists(satellite)) throw new System.IO.FileNotFoundException("Satellite Hybridizer manquant", satellite);
+                    if (!System.IO.File.Exists(satellite)) throw new System.IO.FileNotFoundException("Hybridizer CUDA satellite not found.", satellite);
                     wrapped = HybRunner.Cuda(satellite).SetDistrib(blocks, 1, threads, 1, 1, 0).Wrap(new Kernel());
                     break;
 #else
-                    throw new InvalidOperationException("Pour Hybridizer, compiler avec -p:EnableHybridizer=true.");
+                    throw new InvalidOperationException("Build with -p:EnableHybridizer=true to run the Hybridizer variant.");
 #endif
             }
 
@@ -213,7 +213,7 @@ internal static class Program
                 var (price, stderr) = Result(sums, squares, paths);
                 double e2e = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
                 if (!double.IsFinite(price) || !double.IsFinite(stderr) || !(price > 0.0 && price < 100.0) || !(stderr > 0.0))
-                    throw new InvalidOperationException($"Résultat incohérent : {price:R} ± {stderr:R}.");
+                    throw new InvalidOperationException($"Invalid benchmark result: {price:R} ± {stderr:R}.");
                 Console.WriteLine(FormattableString.Invariant(
                     $"{mode},{paths},{blocks},{threads},{i},{Stopwatch.GetElapsedTime(t0,t1).TotalMilliseconds:R},{e2e:R},{price:R},{stderr:R}"));
             }
