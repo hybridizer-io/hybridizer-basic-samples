@@ -6,3 +6,4 @@ native/*.so
 results/
 core
 core.*
+native/mc-native

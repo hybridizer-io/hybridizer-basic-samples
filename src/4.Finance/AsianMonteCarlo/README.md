@@ -17,6 +17,17 @@ bash demo.sh measure  # repeat the reference run and profile the GPU kernels
 
 `SIZES`, `BLOCKS`, `THREADS`, and `CUDA_ARCH` control workload and launch geometry. The default GPU architecture is `sm_86` and both GPU variants use 304 blocks of 256 threads. SIMD falls back to scalar on unsupported hosts; set `MC_CPU_SCALAR=1` to explicitly use the scalar implementation. Only the handwritten CUDA reference is checked into this repository.
 
+## Standalone C++/CUDA executable
+
+This variant links the handwritten CUDA kernel directly into a C++ executable. It does not need .NET, Hybridizer, or the shared library. It is an optional additional baseline; the three-way comparison above still uses the same C# host for both GPU implementations.
+
+~~~sh
+make -C native standalone CUDA_ARCH=sm_86
+./native/mc-native 33554432 304 256 5 3
+~~~
+
+Arguments are paths, blocks, threads per block, measured calls, and warmup calls. The executable emits CSV with a cpp-native mode. It uses the same CUDA allocations, copies, grid, and final reduction order as the P/Invoke variant, but times from the C++ host. The call_ms field measures launch and copy-back; end_to_end_ms adds the final reduction and discount. Both exclude one-time setup and warmups. The existing three-way CSV summarizer expects exactly its original three modes; keep the standalone CSV separate.
+
 ## Reference run
 
 Linux, Ryzen 7 5800X (8 cores, 16 hardware threads, AVX2), RTX 3060 Ti, CUDA 12.6, Hybridizer 7.6.3, CUDAImports 3.7.1. Results are medians, for this system and workload only:

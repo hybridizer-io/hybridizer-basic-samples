@@ -4,6 +4,7 @@
 #include <new>
 
 #include "mc_math.h"
+#include "mc_native.h"
 
 namespace {
 struct State {
