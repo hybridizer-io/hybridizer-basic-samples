@@ -228,6 +228,7 @@ internal static class Program
     public static int Main(string[] args)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
         try
         {
             bool trace = Environment.GetEnvironmentVariable("MC_TRACE") == "1";

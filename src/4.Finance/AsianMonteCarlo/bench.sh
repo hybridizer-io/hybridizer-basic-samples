@@ -12,6 +12,7 @@ read -ra sizes <<< "${SIZES:-65536 1048576 16777216}"
 app="$PWD/managed/bin/Release/net8.0/MonteCarlo.dll"
 export LD_LIBRARY_PATH="$PWD/native:${LD_LIBRARY_PATH:-}"
 export LC_ALL=C
+export DOTNET_CLI_UI_LANGUAGE=en-US
 
 if [[ $mode == cpu ]]; then
     "$dotnet" build managed -c Release
