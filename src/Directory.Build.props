@@ -5,6 +5,9 @@
         to pin a specific toolkit on a host that has several installed. -->
 
   <PropertyGroup>
+    <!-- Public, assembly-scoped Community key for the ImageSharp samples. -->
+    <SixLaborsLicenseFile Condition="'$(SixLaborsLicenseFile)' == ''">$(MSBuildThisFileDirectory)sixlabors.lic</SixLaborsLicenseFile>
+
     <!-- On Windows, $(CUDA_PATH) is provided by the CUDA installer env var.
          On Linux, /usr/local/cuda is the canonical symlink. -->
     <CUDA_PATH Condition="'$(OS)' != 'Windows_NT' And '$(CUDA_PATH)' == ''">/usr/local/cuda</CUDA_PATH>
