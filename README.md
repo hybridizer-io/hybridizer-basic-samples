@@ -18,6 +18,11 @@ These samples may be used with Hybridizer Essentials. C# code can run with any v
 
 The samples auto-detect your installed CUDA version from `nvcc -V`; you do not need to set any env var. If you keep several toolkits side by side and want to pin one, set the MSBuild property `CUDAVersion` (e.g. `dotnet build -p:CUDAVersion=13.1`) — the launcher will resolve nvrtc against that specific install.
 
+## ImageSharp license
+The six image-using samples share a public [assembly-scoped Six Labors Community key](https://docs.sixlabors.com/articles/imagesharp/index.html#community-keys-for-public-projects) in `src/sixlabors.lic`. No separate key is needed to build those samples. This key is not for unrelated projects.
+
+The current key expires on 2028-03-03 (UTC). When renewing it, request a key for the same assembly names and replace the file.
+
 ## Run
 ```
 git clone https://github.com/hybridizer-io/hybridizer-basic-samples.git
